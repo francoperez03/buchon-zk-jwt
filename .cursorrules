@@ -1,0 +1,77 @@
+# Buchon - Reglas de Cursor AI
+
+## Archivos de Contexto Importantes
+- **SIEMPRE** leer `PROJECT_OVERVIEW.md` antes de implementar features
+- Revisar `research/` para findings previos antes de investigar
+- Seguir templates en `PRPs/templates/` para crear nuevos PRPs
+- Consultar `PRPs/` para entender features implementados
+
+## Proceso de Trabajo
+
+### 1. Antes de Implementar
+1. Leer `PROJECT_OVERVIEW.md` para entender arquitectura
+2. Buscar en `research/` si ya existe investigación relevante
+3. Buscar patrones similares en el codebase
+4. Si es una feature grande, crear PRP siguiendo `PRPs/templates/generate-prp.md`
+
+### 2. Durante Implementación
+- Seguir patrones establecidos en el proyecto
+- Mantener consistencia con arquitectura existente
+- Documentar decisiones importantes en `research/`
+- Actualizar PRPs con progreso
+
+### 3. Después de Implementar
+- Verificar que pasan los validation gates
+- Actualizar documentación si es necesario
+- Marcar PRP como completado
+
+## Estándares de Código
+
+### TypeScript
+- Usar tipos explícitos, evitar `any`
+- Exportar todas las interfaces y tipos
+- Usar `interface` para objetos, `type` para uniones/aliases
+
+### Arquitectura
+[Completar según tu arquitectura específica]
+
+### Estado
+[Completar según tu manejo de estado]
+
+### API
+[Completar según tus patrones de API]
+
+### Testing
+- Escribir tests para lógica crítica
+- Seguir patrón AAA (Arrange, Act, Assert)
+- Tests unitarios y de integración
+
+### Git
+- Commits descriptivos en español
+- Branch naming: `feature/`, `fix/`, `refactor/`
+- PRs con descripción clara
+
+## Validation Gates
+Antes de considerar una tarea completa, ejecutar:
+
+```bash
+# Type checking
+npx tsc --noEmit
+
+# Linting
+npm run lint
+
+# Tests
+npm run test
+
+# Build
+npm run build
+```
+
+## Comandos del Proyecto
+[Completar con comandos específicos]
+
+## Notas Especiales
+- Responder siempre en español
+- No agregar emojis a menos que se solicite explícitamente
+- En findings markdown, NO agregar status 'RESOLVED' directamente, solo en comentarios

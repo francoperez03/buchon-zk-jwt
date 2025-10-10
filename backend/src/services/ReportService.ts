@@ -29,8 +29,8 @@ export class ReportService {
       externalNullifier: dto.externalNullifier,
       signal: dto.signal
     };
-
-    const verification = await this.proofService.verifyProof(proofParams, 'Worker');
+    console.log('proofParams', proofParams);
+    const verification = await this.proofService.verifyProof(proofParams, 'Worker', dto.merkleTreeDepth);
 
     if (!verification.valid) {
       throw new UnauthorizedError(verification.error || 'Invalid proof');
@@ -55,7 +55,18 @@ export class ReportService {
   }
 
   /**
+   * Listar todos los casos (MVP: sin verificación)
+   * TODO: En producción, implementar verificación de proof de Reviewer/Admin
+   */
+  async listReportsPublic(): Promise<Case[]> {
+    // MVP: Listar sin verificación
+    // Los casos son anónimos de todas formas, solo muestran CID y estado
+    return await this.caseRepo.findAll();
+  }
+
+  /**
    * Listar todos los casos (requiere proof de Reviewer o Admin)
+   * Mantener para implementación futura
    */
   async listReports(
     proof: unknown,
@@ -63,9 +74,8 @@ export class ReportService {
     role: 'Reviewer' | 'Admin'
   ): Promise<Case[]> {
     // Verificar proof de Reviewer/Admin
-    // Por simplicidad, usamos un nullifier temporal para esta operación
     const tempNullifier = `list-reports:${Date.now()}`;
-    
+
     const proofParams: VerifyProofParams = {
       proof,
       merkleTreeRoot: merkleRoot,
@@ -80,7 +90,6 @@ export class ReportService {
       throw new UnauthorizedError(verification.error || 'Invalid proof');
     }
 
-    // Listar todos los casos
     return await this.caseRepo.findAll();
   }
 

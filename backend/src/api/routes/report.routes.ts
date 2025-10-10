@@ -17,34 +17,34 @@ export function createReportRoutes(controller: ReportController): Router {
   router.post('/', (req, res, next) => controller.submitReport(req, res, next));
 
   /**
-   * GET /reports
+   * GET /list
    * Listar todas las denuncias
    */
-  router.get('s', (req, res, next) => controller.listReports(req, res, next));
+  router.get('/list', (req, res, next) => controller.listReports(req, res, next));
 
   /**
-   * GET /reports/:caseId
+   * GET /:caseId
    * Obtener caso específico
    */
-  router.get('s/:caseId', (req, res, next) => controller.getCase(req, res, next));
+  router.get('/:caseId', (req, res, next) => controller.getCase(req, res, next));
 
   /**
-   * GET /reports/:caseId/content
+   * GET /:caseId/content
    * Descargar contenido cifrado
    */
-  router.get('s/:caseId/content', (req, res, next) => controller.getCaseContent(req, res, next));
+  router.get('/:caseId/content', (req, res, next) => controller.getCaseContent(req, res, next));
 
   /**
-   * POST /reports/:caseId/assign
+   * POST /:caseId/assign
    * Asignar caso a reviewer
    */
-  router.post('s/:caseId/assign', (req, res, next) => controller.assignCase(req, res, next));
+  router.post('/:caseId/assign', (req, res, next) => controller.assignCase(req, res, next));
 
   /**
-   * POST /reports/:caseId/close
+   * POST /:caseId/close
    * Cerrar caso
    */
-  router.post('s/:caseId/close', (req, res, next) => controller.closeCase(req, res, next));
+  router.post('/:caseId/close', (req, res, next) => controller.closeCase(req, res, next));
 
   return router;
 }

@@ -51,13 +51,13 @@ export class ReportController {
       const dto: SubmitReportDto = req.body;
 
       // Validación básica
-      if (!dto.proof || !dto.merkleRoot || !dto.nullifierHash || 
+      if (!dto.proof || typeof dto.merkleTreeDepth !== 'number' || !dto.merkleRoot || !dto.nullifierHash ||
           !dto.externalNullifier || !dto.signal || !dto.payloadCID) {
         res.status(400).json({
           success: false,
           error: {
             code: 'VALIDATION_ERROR',
-            message: 'Missing required fields: proof, merkleRoot, nullifierHash, externalNullifier, signal, payloadCID'
+            message: 'Missing required fields: proof, merkleTreeDepth, merkleRoot, nullifierHash, externalNullifier, signal, payloadCID'
           }
         } as ApiResponse);
         return;
@@ -76,17 +76,13 @@ export class ReportController {
 
   /**
    * GET /reports
-   * Listar todas las denuncias (requiere proof de Reviewer/Admin)
+   * Listar todas las denuncias
+   * TODO: En producción, verificar proof de Reviewer/Admin
    */
   async listReports(_req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      // Por simplicidad, en este MVP no requerimos proof para listar
-      // En producción, esto debería verificar proof de Reviewer/Admin
-      const cases = await this.reportService.listReports(
-        {},  // proof placeholder
-        '0', // merkleRoot placeholder
-        'Reviewer'
-      );
+      // MVP: Sin verificación de proof, cualquiera puede ver reportes anónimos
+      const cases = await this.reportService.listReportsPublic();
 
       res.json({
         success: true,

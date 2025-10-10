@@ -13,6 +13,7 @@ export interface ApproveUserDto {
 
 export interface SubmitReportDto {
   proof: unknown;
+  merkleTreeDepth: number;
   merkleRoot: string;
   nullifierHash: string;
   externalNullifier: string;

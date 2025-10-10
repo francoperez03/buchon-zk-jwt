@@ -21,19 +21,20 @@ export class ProofService {
    */
   async verifyProof(
     proof: VerifyProofParams,
-    expectedRole: UserRole
+    expectedRole: UserRole,
+    proofDepth?: number
   ): Promise<{ valid: boolean; error?: string }> {
     // 1. Verificar que el merkle root es el actual del grupo
     const groupState = await this.groupRepo.findByRole(expectedRole);
-    
+
     if (!groupState) {
       return { valid: false, error: `Group ${expectedRole} not found` };
     }
 
     if (proof.merkleTreeRoot !== groupState.merkleRoot) {
-      return { 
-        valid: false, 
-        error: 'Invalid merkle root. Group membership may have changed. Please refresh and try again.' 
+      return {
+        valid: false,
+        error: 'Invalid merkle root. Group membership may have changed. Please refresh and try again.'
       };
     }
 
@@ -44,14 +45,16 @@ export class ProofService {
     );
 
     if (nullifierExists) {
-      return { 
-        valid: false, 
-        error: 'This action has already been performed (nullifier already used)' 
+      return {
+        valid: false,
+        error: 'This action has already been performed (nullifier already used)'
       };
     }
 
     // 3. Verificar la prueba criptográfica
-    const isValid = await this.semaphoreProvider.verifyProof(proof, groupState.depth);
+    // Usar el depth del proof si se proporciona, sino usar el del grupo
+    const depth = proofDepth !== undefined ? proofDepth : groupState.depth;
+    const isValid = await this.semaphoreProvider.verifyProof(proof, depth);
 
     if (!isValid) {
       return { valid: false, error: 'Invalid cryptographic proof' };

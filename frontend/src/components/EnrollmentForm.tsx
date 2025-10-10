@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useIdentity } from '../contexts/IdentityContext'
 import { enrollRequest } from '../api/buchonApi'
+import { Card, CardTitle, CardDescription, Alert, Button, Badge, Tooltip } from './ui'
 import type { UserShell, Membership } from '../types'
 
 export function EnrollmentForm() {
@@ -36,107 +37,121 @@ export function EnrollmentForm() {
     }
   }
 
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case 'PENDING':
+        return <Badge variant="warning" icon="⏳">Pendiente</Badge>
+      case 'APPROVED':
+        return <Badge variant="success" icon="✓">Aprobado</Badge>
+      case 'REJECTED':
+        return <Badge variant="error" icon="✕">Rechazado</Badge>
+      default:
+        return <Badge variant="neutral">{status}</Badge>
+    }
+  }
+
   return (
     <div className="max-w-2xl mx-auto">
-      <div className="bg-white rounded-lg shadow-md p-8">
-        <h2 className="text-2xl font-bold text-gray-800 mb-4">
-          📝 Solicitar Enrollment
-        </h2>
-        <p className="text-gray-600 mb-6">
+      <Card>
+        <CardTitle>
+          <span aria-hidden="true">📝</span> Solicitar Enrollment
+        </CardTitle>
+        <CardDescription>
           Envía tu commitment para solicitar acceso a la plataforma. Un admin debe aprobar tu solicitud.
-        </p>
+        </CardDescription>
 
         {!hasIdentity ? (
-          // Sin identidad
-          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
-            <h3 className="font-semibold text-yellow-900 mb-2">
-              ⚠️ Identidad requerida
-            </h3>
-            <p className="text-yellow-800 mb-4">
-              Necesitas crear una identidad antes de enrollarte.
-            </p>
-            <a
-              href="#"
-              onClick={(e) => {
-                e.preventDefault()
-                window.scrollTo({ top: 0, behavior: 'smooth' })
-              }}
-              className="text-indigo-600 hover:text-indigo-800 font-medium"
-            >
-              → Ir a Identity Manager
-            </a>
+          <div className="mt-6">
+            <Alert variant="warning" title="Identidad requerida">
+              <p className="mb-3">Necesitas crear una identidad antes de enrollarte.</p>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                aria-label="Ir a gestor de identidad"
+              >
+                → Ir a Gestor de Identidad
+              </Button>
+            </Alert>
           </div>
         ) : enrollmentResult ? (
-          // Ya enrollado
-          <div className="space-y-6">
-            <div className="bg-green-50 border border-green-200 rounded-lg p-6">
-              <h3 className="font-semibold text-green-900 mb-2">
-                ✅ Enrollment Enviado
-              </h3>
-              <p className="text-green-800">
-                Tu solicitud ha sido enviada correctamente. Espera a que un admin la apruebe.
-              </p>
-            </div>
+          <div className="mt-6 space-y-6">
+            <Alert variant="success" title="Enrollment Enviado">
+              Tu solicitud ha sido enviada correctamente. Espera a que un admin la apruebe.
+            </Alert>
 
             {/* User Info */}
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-6">
               <h3 className="font-semibold text-gray-900 mb-4">
                 Tu Solicitud
               </h3>
-              <div className="space-y-3 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-gray-600">User ID:</span>
-                  <span className="font-mono text-gray-900">{enrollmentResult.user.id}</span>
+              <dl className="space-y-3 text-sm">
+                <div className="flex justify-between items-center">
+                  <dt className="text-gray-600">User ID:</dt>
+                  <dd className="font-mono text-gray-900">{enrollmentResult.user.id}</dd>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Estado:</span>
-                  <span className={`font-medium ${
-                    enrollmentResult.user.status === 'PENDING' ? 'text-yellow-600' :
-                    enrollmentResult.user.status === 'APPROVED' ? 'text-green-600' :
-                    'text-red-600'
-                  }`}>
-                    {enrollmentResult.user.status}
-                  </span>
+                <div className="flex justify-between items-center">
+                  <dt className="text-gray-600">Estado:</dt>
+                  <dd>{getStatusBadge(enrollmentResult.user.status)}</dd>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Rol solicitado:</span>
-                  <span className="text-gray-900">{enrollmentResult.membership.role}</span>
+                <div className="flex justify-between items-center">
+                  <dt className="text-gray-600">
+                    <Tooltip content="El rol determina qué acciones puedes realizar en la plataforma">
+                      <span className="cursor-help border-b border-dashed border-gray-400">
+                        Rol solicitado:
+                      </span>
+                    </Tooltip>
+                  </dt>
+                  <dd>
+                    <Badge variant="info">{enrollmentResult.membership.role}</Badge>
+                  </dd>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Commitment:</span>
-                  <span className="font-mono text-gray-900">
+                <div className="flex justify-between items-center">
+                  <dt className="text-gray-600">Commitment:</dt>
+                  <dd className="font-mono text-gray-900 text-xs">
                     {commitment?.slice(0, 12)}...{commitment?.slice(-8)}
-                  </span>
+                  </dd>
                 </div>
-              </div>
+              </dl>
             </div>
 
             {/* Próximos pasos */}
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-              <h4 className="font-semibold text-blue-900 mb-2">📌 Próximos pasos:</h4>
-              <ol className="list-decimal list-inside text-sm text-blue-800 space-y-1">
+            <Alert variant="info" title="Próximos pasos">
+              <ol className="list-decimal list-inside text-sm space-y-1" role="list">
                 <li>Espera a que un admin revise tu solicitud</li>
                 <li>El admin te aprobará como Worker, Reviewer o Admin</li>
                 <li>Una vez aprobado, podrás crear denuncias con proofs ZK</li>
               </ol>
-            </div>
+            </Alert>
 
             {/* Botón para refrescar */}
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => setEnrollmentResult(null)}
-              className="text-indigo-600 hover:text-indigo-800 text-sm font-medium"
+              aria-label="Volver a enviar otra solicitud"
             >
               ← Volver a enviar otra solicitud
-            </button>
+            </Button>
           </div>
         ) : (
-          // Formulario
-          <div className="space-y-6">
+          <div className="mt-6 space-y-6">
             {/* Commitment Display */}
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-6">
-              <h3 className="font-semibold text-gray-900 mb-2">
-                Tu Commitment
-              </h3>
+              <div className="flex items-center gap-2 mb-2">
+                <h3 className="font-semibold text-gray-900">
+                  Tu Commitment
+                </h3>
+                <Tooltip content="Este es tu identificador público que será registrado en el sistema. No revela tu identidad real.">
+                  <span
+                    className="inline-flex items-center justify-center w-5 h-5 text-xs text-gray-600 border border-gray-400 rounded-full cursor-help"
+                    aria-label="Más información sobre commitment"
+                    tabIndex={0}
+                  >
+                    ?
+                  </span>
+                </Tooltip>
+              </div>
               <p className="text-sm text-gray-600 mb-3">
                 Este identificador será registrado en el sistema (es público).
               </p>
@@ -146,35 +161,35 @@ export function EnrollmentForm() {
             </div>
 
             {/* Info */}
-            <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-4">
-              <h4 className="font-semibold text-indigo-900 mb-2">ℹ️ ¿Qué es Enrollment?</h4>
-              <p className="text-sm text-indigo-800">
+            <Alert variant="info" title="¿Qué es Enrollment?">
+              <p className="text-sm">
                 El enrollment es el proceso de registro inicial donde compartes tu commitment público.
                 Un administrador revisará y aprobará tu solicitud, asignándote un rol en la plataforma.
               </p>
-            </div>
+            </Alert>
 
             {/* Error */}
             {error && (
-              <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-                <p className="text-red-800 text-sm">
-                  <strong>Error:</strong> {error}
-                </p>
-              </div>
+              <Alert variant="error" title="Error" onClose={() => setError(null)}>
+                {error}
+              </Alert>
             )}
 
             {/* Submit Button */}
-            <button
+            <Button
               onClick={handleEnroll}
               disabled={loading}
-              className="w-full bg-indigo-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-indigo-700 transition disabled:bg-gray-400 disabled:cursor-not-allowed"
+              isLoading={loading}
+              icon={!loading ? '📤' : undefined}
+              size="lg"
+              className="w-full"
+              aria-label="Solicitar enrollment"
             >
-              {loading ? '⏳ Enviando...' : '📤 Request Enrollment'}
-            </button>
+              {loading ? 'Enviando...' : 'Solicitar Enrollment'}
+            </Button>
           </div>
         )}
-      </div>
+      </Card>
     </div>
   )
 }
-

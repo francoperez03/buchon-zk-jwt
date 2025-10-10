@@ -130,7 +130,7 @@ app.get('/health', (_req: Request, res: Response) => {
 app.use('/api/enroll', createEnrollRoutes(enrollController));
 app.use('/api/admin', createAdminRoutes(adminController));
 app.use('/api/group', createGroupRoutes(groupController));
-app.use('/api/report', createReportRoutes(reportController));
+app.use('/api/reports', createReportRoutes(reportController));
 
 // Status endpoint (legacy - mantener por compatibilidad)
 app.get('/api/status', (_req: Request, res: Response) => {

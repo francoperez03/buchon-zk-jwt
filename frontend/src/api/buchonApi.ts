@@ -10,7 +10,7 @@ import type {
   GroupState
 } from '../types'
 
-const API_BASE_URL = 'http://localhost:4000/api'
+const API_BASE_URL = 'http://localhost:3000/api'
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -104,7 +104,7 @@ export async function listGroups() {
 
 export async function uploadPayload(content: string) {
   const response = await api.post<ApiResponse<{ cid: string }>>(
-    '/report/upload',
+    '/reports/upload',
     { content }
   )
   return response.data
@@ -112,14 +112,14 @@ export async function uploadPayload(content: string) {
 
 export async function submitReport(dto: SubmitReportDto) {
   const response = await api.post<ApiResponse<Case>>(
-    '/report',
+    '/reports',
     dto
   )
   return response.data
 }
 
 export async function listReports() {
-  const response = await api.get<ApiResponse<Case[]>>('/reports')
+  const response = await api.get<ApiResponse<Case[]>>('/reports/list')
   return response.data
 }
 

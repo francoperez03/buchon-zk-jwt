@@ -14,17 +14,23 @@ export class InMemorySemaphoreProvider implements ISemaphoreProvider {
     this.depth = depth;
   }
 
-  async verifyProof(params: VerifyProofParams, _depth: number): Promise<boolean> {
+  async verifyProof(params: VerifyProofParams, depth: number): Promise<boolean> {
     try {
-      // La API de Semaphore espera estos nombres específicos
-      const isValid = await verifyProof({
+      // Semaphore v4 espera un objeto SemaphoreProof completo
+      const semaphoreProof = {
+        merkleTreeDepth: depth,
         merkleTreeRoot: params.merkleTreeRoot,
-        nullifier: params.nullifierHash,  // API usa "nullifier", no "nullifierHash"
-        externalNullifier: params.externalNullifier,
-        signal: params.signal,
-        proof: params.proof
-      } as any); // Cast temporal hasta que tengamos los tipos correctos
+        message: params.signal,
+        nullifier: params.nullifierHash,
+        scope: params.externalNullifier,
+        points: params.proof as any  // Cast necesario: proof viene como unknown del DTO
+      };
 
+      console.log('Verifying proof with:', JSON.stringify(semaphoreProof, null, 2));
+
+      const isValid = await verifyProof(semaphoreProof);
+
+      console.log('Proof verification result:', isValid);
       return isValid;
     } catch (error) {
       console.error('Error verifying proof:', error);

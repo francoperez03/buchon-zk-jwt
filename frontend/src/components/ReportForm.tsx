@@ -3,7 +3,7 @@ import gsap from 'gsap'
 import { useIdentity } from '../contexts/IdentityContext'
 import { Group } from '@semaphore-protocol/group'
 import { generateProof } from '@semaphore-protocol/proof'
-import { getGroupRoot, getGroupMembers, uploadPayload, submitReport } from '../api/buchonApi'
+import { getGroupMembers, uploadPayload, submitReport } from '../api/buchonApi'
 import { Card, CardTitle, CardDescription, Alert, Button, Input, Textarea, Tooltip } from './ui'
 import { Confetti } from './animations/Confetti'
 
@@ -51,15 +51,7 @@ export function ReportForm() {
       setError(null)
       setSuccess(false)
 
-      // PASO 1: Obtener merkle root actual del grupo Worker
-      setCurrentStep('Obteniendo merkle root del grupo Worker...')
-      const rootResponse = await getGroupRoot('Worker')
-      if (!rootResponse.success || !rootResponse.data) {
-        throw new Error('No se pudo obtener el merkle root')
-      }
-      const merkleRoot = rootResponse.data.merkleRoot
-
-      // PASO 2: Obtener todos los miembros del grupo
+      // PASO 1: Obtener todos los miembros del grupo
       setCurrentStep('Obteniendo miembros del grupo Worker...')
       const membersResponse = await getGroupMembers('Worker')
       if (!membersResponse.success || !membersResponse.data) {
@@ -71,7 +63,7 @@ export function ReportForm() {
         throw new Error('El grupo Worker está vacío. Necesitas ser aprobado como Worker primero.')
       }
 
-      // PASO 3: Recrear el grupo Semaphore con los miembros
+      // PASO 2: Recrear el grupo Semaphore con los miembros
       setCurrentStep('Recreando grupo Semaphore...')
       const group = new Group()
       for (const member of members) {
@@ -84,14 +76,14 @@ export function ReportForm() {
         throw new Error('Tu identidad no está en el grupo Worker. Debes ser aprobado primero.')
       }
 
-      // PASO 4: Preparar el contenido de la denuncia
+      // PASO 3: Preparar el contenido de la denuncia
       const reportContent = JSON.stringify({
         title,
         description,
         timestamp: new Date().toISOString()
       }, null, 2)
 
-      // PASO 5: Subir contenido a storage
+      // PASO 4: Subir contenido a storage
       setCurrentStep('Subiendo contenido a storage...')
       const uploadResponse = await uploadPayload(reportContent)
       if (!uploadResponse.success || !uploadResponse.data) {
@@ -99,7 +91,7 @@ export function ReportForm() {
       }
       const payloadCID = uploadResponse.data.cid
 
-      // PASO 6: Generar prueba ZK
+      // PASO 5: Generar prueba ZK
       setCurrentStep('Generando prueba Zero-Knowledge (puede tardar 30 seg)...')
 
       const externalNullifier = 'buchon:report:' + new Date().getFullYear()
@@ -112,7 +104,7 @@ export function ReportForm() {
         signal
       )
 
-      // PASO 7: Enviar reporte con proof al backend
+      // PASO 6: Enviar reporte con proof al backend
       setCurrentStep('Enviando reporte al backend...')
       const reportResponse = await submitReport({
         proof: fullProof.points,

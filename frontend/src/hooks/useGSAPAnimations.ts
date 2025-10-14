@@ -1,4 +1,4 @@
-import { useEffect, useRef, RefObject } from 'react'
+import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 
 // Hook para animaciones de entrada

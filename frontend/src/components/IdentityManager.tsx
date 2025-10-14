@@ -5,7 +5,7 @@ import { Card, CardTitle, CardDescription, Alert, Button, Tooltip } from './ui'
 import { Confetti } from './animations/Confetti'
 
 export function IdentityManager() {
-  const { identity, commitment, createIdentity, clearIdentity, hasIdentity } = useIdentity()
+  const { commitment, createIdentity, clearIdentity, hasIdentity } = useIdentity()
   const [copied, setCopied] = useState(false)
   const [showConfetti, setShowConfetti] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -116,16 +116,14 @@ export function IdentityManager() {
               <div className="bg-white border border-gray-300 rounded p-3 font-mono text-sm break-all">
                 {commitment}
               </div>
-              <Button
-                ref={buttonRef as any}
+              <button
+                ref={buttonRef}
                 onClick={handleCopy}
-                variant="ghost"
-                size="sm"
-                className="mt-3"
+                className="mt-3 inline-flex items-center justify-center gap-2 font-medium rounded-lg transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed bg-transparent text-gray-700 hover:bg-gray-100 active:bg-gray-200 disabled:text-gray-400 px-4 py-2 text-sm"
                 aria-label="Copiar commitment al portapapeles"
               >
                 {copied ? '✓ Copiado' : '📋 Copiar al Portapapeles'}
-              </Button>
+              </button>
             </div>
 
             {/* Identity Details */}
